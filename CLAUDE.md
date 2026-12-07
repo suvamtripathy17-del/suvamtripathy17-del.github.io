@@ -37,6 +37,9 @@ A single platform for IIM Raipur's 28 student bodies (15 clubs and 13 committees
 - AI kept, through a Cloudflare Worker.
 - Public repo **`suvamtripathy17-del/suvamtripathy17-del.github.io`**, served at the root site so the Android app runs full screen.
 
+## Status (7 Dec 2026)
+Done: steps 1–5 and 6. Live at https://suvamtripathy17-del.github.io on Firebase `clubhq-iimr` (admin 26mba385@iimraipur.ac.in), sample data loaded, APK v1.0.2 released. Fixes made: APK workflow now installs explicit SDK packages; rules helper `is` renamed `hasRole` (`is` is reserved). The Admin portal tile is hidden in live mode until the admin signs in: sign in with Google from any portal. Next: test demo portals, step 7 (AI Worker), step 8.
+
 ## Next steps (in order)
 1. Suvam creates the GitHub repo `suvamtripathy17-del.github.io` (public, with README). The Claude chat's GitHub integration couldn't create repos.
 2. He creates the Firebase project `clubhq-iimr`:
