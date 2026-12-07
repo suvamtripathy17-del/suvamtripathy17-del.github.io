@@ -5,7 +5,7 @@ service cloud.firestore {
   match /databases/{db}/documents {
     function signed() { return request.auth != null; }
     function email() { return request.auth.token.email.lower(); }
-    function admin() { return signed() && email() == 'ADMIN_EMAIL'; }
+    function admin() { return signed() && email() == '26mba385@iimraipur.ac.in'; }
     function college() { return signed() && email().matches('.*@iimraipur[.]ac[.]in$'); }
     function mapped() { return signed() && exists(/databases/$(db)/documents/users/$(request.auth.uid)); }
     function pid() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data.personId; }
