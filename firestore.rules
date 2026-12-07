@@ -1,0 +1,67 @@
+rules_version = '2';
+// ClubHQ Firestore rules. Paste into Firebase console > Firestore Database > Rules, then Publish.
+// Replace ADMIN_EMAIL below with the admin's email (same as config.js).
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function email() { return request.auth.token.email.lower(); }
+    function admin() { return signed() && email() == 'ADMIN_EMAIL'; }
+    function college() { return signed() && email().matches('.*@iimraipur[.]ac[.]in$'); }
+    function mapped() { return signed() && exists(/databases/$(db)/documents/users/$(request.auth.uid)); }
+    function pid() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data.personId; }
+    function role() { return get(/databases/$(db)/documents/people/$(pid())).data.role; }
+    function is(rs) { return mapped() && exists(/databases/$(db)/documents/people/$(pid())) && role() in rs; }
+    function staff() { return admin() || is(['poc', 'sac', 'sao', 'chair', 'pgp', 'placement', 'accounts']); }
+    function only(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    match /users/{uid} {
+      allow read: if signed() && (request.auth.uid == uid || admin());
+      allow create: if signed() && request.auth.uid == uid && (
+        (request.resource.data.personId == uid && (college() || admin())) ||
+        (email() == request.resource.data.personId + '@demo.clubhq.app' &&
+         get(/databases/$(db)/documents/people/$(request.resource.data.personId)).data.sample == true));
+      allow update, delete: if admin();
+    }
+    match /people/{id} {
+      allow read: if signed();
+      allow create: if admin() || (college() && id == request.auth.uid && request.resource.data.role == 'student' && request.resource.data.memberOf == '');
+      allow update: if admin() || (is(['poc', 'sac']) && only(['memberOf']));
+      allow delete: if admin();
+    }
+    match /events/{id} { allow read: if signed(); allow write: if staff(); }
+    match /rounds/{id} { allow read: if signed(); allow write: if staff(); }
+    match /drives/{id} { allow read: if signed(); allow write: if staff(); }
+    match /apps/{id} {
+      allow read: if signed();
+      allow create: if admin() || (mapped() && request.resource.data.pid == pid());
+      allow update, delete: if admin() || is(['poc', 'sac']);
+    }
+    match /regs/{id} {
+      allow read: if signed();
+      allow create: if staff() || (mapped() && request.resource.data.pid == pid());
+      allow delete: if staff() || (mapped() && resource.data.pid == pid());
+      allow update: if staff() || (mapped() && only(['status']) && resource.data.status == 'waitlist' && request.resource.data.status == 'registered');
+    }
+    match /prizes/{id} {
+      allow read: if signed();
+      allow write: if staff();
+      allow update: if mapped() && resource.data.personId == pid() && resource.data.stage == 7 && request.resource.data.stage == 8 && only(['stage', 'chain']);
+    }
+    match /expenses/{id} { allow read: if signed(); allow write: if staff(); }
+    match /blocks/{id} { allow read: if signed(); allow write: if admin() || is(['placement']); }
+    match /ideas/{id} {
+      allow read: if signed();
+      allow create: if admin() || (mapped() && request.resource.data.by == pid());
+      allow update: if staff() || (mapped() && resource.data.by == pid());
+      allow delete: if admin();
+    }
+    match /votes/{id} {
+      allow read: if signed();
+      allow create: if admin() || (mapped() && request.resource.data.pid == pid());
+      allow delete: if admin() || (mapped() && resource.data.pid == pid());
+    }
+    match /tam/{id} { allow read: if signed(); allow write: if admin() || (mapped() && id == pid()); }
+    match /audit/{id} { allow read: if signed(); allow create: if signed(); allow delete: if admin(); }
+    match /leases/{id} { allow read, write: if signed(); }
+  }
+}

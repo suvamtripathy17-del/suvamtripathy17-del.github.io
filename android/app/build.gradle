@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'io.github.suvamtripathy17del.clubhq'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'io.github.suvamtripathy17del.clubhq'
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+        manifestPlaceholders = [hostName: 'suvamtripathy17-del.github.io', defaultUrl: 'https://suvamtripathy17-del.github.io/?source=android', launcherName: 'ClubHQ']
+    }
+    signingConfigs {
+        release { storeFile file('../clubhq.keystore'); storePassword 'clubhq2026'; keyAlias 'clubhq'; keyPassword 'clubhq2026' }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }

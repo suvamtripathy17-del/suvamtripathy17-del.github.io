@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.suvamtripathy17del.clubhq",
+    "sha256_cert_fingerprints": ["4A:47:A3:B2:09:1D:78:B7:4E:DB:A8:E2:4D:2E:16:37:9E:D9:5C:BB:5A:32:31:EF:82:84:7C:84:DF:16:9D:AC"]
+  }
+}]
