@@ -42,7 +42,7 @@ Done: steps 1–5 and 6. Live at https://suvamtripathy17-del.github.io on Fireba
 
 Redesign (7 Dec): clean-minimal style; role-based nav (left sidebar on desktop, bottom tab bar plus a "More" sheet on phones; each role sees only its tabs, list `NAVR` in app.js); reworked sign-in, Home dashboards (greeting plus stat tiles), Events and Money. Colours come from `design/PALETTE.md` (`--color-*` tokens, WCAG-checked, `light-dark()` for dark mode); the older short tokens (`--m`, `--ink`, ...) now point at them.
 AI postponed (no budget): `aiProxy` stays empty, so the AI-writing buttons are hidden and the floating button opens an explainer panel. `ai-proxy/worker.js` is ready (verifies Firebase ID tokens) for when it's wanted. An unused cloud environment "ClubHQ" was created during setup and can be deleted.
-Known gap: the sample data has no prize at stage 6 (Accounts transfer), so the Accounts portal has nothing to do in the demo.
+Sample data: e15 (Vaad-Vivaad) has three prizes waiting at stage 6, so the Accounts portal can demo a transfer.
 
 ## Next steps (in order)
 1. Suvam creates the GitHub repo `suvamtripathy17-del.github.io` (public, with README). The Claude chat's GitHub integration couldn't create repos.

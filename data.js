@@ -155,7 +155,7 @@
       ['e12', 'anasys', 'Datathon: analytics hackathon', 'Competition', '2026-10-24', 'CR-203', 'mid_sac', 31000, [18000, 12000, 6000]],
       ['e13', 'prodx', 'PM Sprint: product teardown', 'Competition', '2026-11-07', 'CR-204', 'consent', 19000, [15000, 10000, 5000]],
       ['e14', 'arthniti', 'Niti Manthan: policy case', 'Competition', '2026-11-28', 'CR-205', 'consent0', 16000, [12000, 8000, 5000]],
-      ['e15', 'samvaad', 'Vaad-Vivaad: debate', 'Competition', '2026-11-01', 'MDC-HALL', 'acc', 14000, [10000, 6000, 4000]],
+      ['e15', 'samvaad', 'Vaad-Vivaad: debate', 'Competition', '2026-11-01', 'MDC-HALL', 'chair', 14000, [10000, 6000, 4000]],
       ['e16', 'anasys', 'Power BI workshop', 'Workshop', '2026-08-08', 'CR-101', 'nocomp', 12000],
       ['e17', 'consult', 'Guest talk: life at a strategy firm', 'Guest lecture', '2026-09-05', 'MDC-HALL', 'nocomp', 9000],
       ['e18', 'jeev', 'Adoption and vaccination drive', 'Social', '2026-10-03', 'CAFE', 'nocomp', 11000],
@@ -269,7 +269,7 @@
             const w = { pos: k + 1, name: s ? s.name : pick(FIRST) + ' ' + pick(LAST), team: ev.reg.mode === 'team' ? teamNames[tn++ % teamNames.length] : '', institute: s ? 'IIM Raipur' : pick(extInst), amount: pz[k], personId: s ? s.id : '' };
             ev.results.winners.push(w);
             const prize = { id: 'pz_' + id + '_' + (k + 1), eventId: id, bodyId: bid, pos: k + 1, name: w.name, team: w.team, institute: w.institute, personId: w.personId, amount: pz[k], bank: null, consent: { received: false, declaration: false }, stage: 1, chain: [], createdAt: ts(date, 22), sample: true };
-            const target = { paid: 8, paidlow: 8, acc: 7, mid_sao: 4, mid_sac: 3, consent: k === 0 ? 2 : 1, consent0: 1 }[sc] || 1;
+            const target = { paid: 8, paidlow: 8, acc: 7, chair: 6, mid_sao: 4, mid_sac: 3, consent: k === 0 ? 2 : 1, consent0: 1 }[sc] || 1;
             const day = [0, 0, 2, 4, 6, 8, 10, 12, 13];
             const actor = [null, poc, poc, poc, 'sac1', 'sao1', 'chair1', 'acc1', s ? s.id : poc];
             const stageAt = st => {
