@@ -15,7 +15,7 @@ A single platform for IIM Raipur's 28 student bodies (15 clubs and 13 committees
 - **Calendar, idea board** (crowdsourcing: upvote, then a club adopts the idea), a **TAM rating**, an **adoption S-curve**, and an **Insights** page with descriptive, predictive and prescriptive sections.
 - **System page:** risk register, audit trail (non-repudiation), data model.
 - **AI assistant** (floating button, not a tab): drafts the pre-event form, checks the post-event report, writes promotion copy, and answers questions from live data (RAG). A human approves everything it produces.
-- **Portals with separate logins:** Student, POC, SAC, SAO, Chair, PGP Office, Placement, Accounts, Admin. All sample data is fictional. Branding: maroon #7a1e2c, brown, white and amber. The logo is original; we can't use the official IIM Raipur logo.
+- **Portals with separate logins:** Student, POC, SAC, SAO, Chair, PGP Office, Placement, Accounts, Admin. All sample data is fictional. Branding: maroon #7a1e2c, brown, white and amber. The logo is original (shield, flame and rising arrow, redrawn as vector from Suvam's mockup; master file `icons/logo.svg`); we can't use the official IIM Raipur logo.
 - MIS concepts mapped into the app: RDBMS and keys, DDDM, CAP and database choice, security dimensions and the DPDP Act, SDLC/Agile, digitization → transformation, enterprise systems and complements, TAM, diffusion of innovation, blockchain, AI agents with autonomy levels, crowdsourcing.
 
 ## Two versions
