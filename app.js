@@ -133,11 +133,56 @@ function prizeCard(p, compact) {
 }
 function qi(title, sub, buttons, href) { return `<div class="it"><div class="b">${href ? `<a href="#${href}"><b>${esc(title)}</b></a>` : `<b>${esc(title)}</b>`}<span class="mut">${sub}</span></div><div class="row">${buttons || ''}</div></div>`; }
 const empty = t => `<div class="empty">${esc(t)}</div>`;
+// line icons (24px grid, stroke), original to ClubHQ
+const ICO = {
+  home: 'M3 10.5 12 3l9 7.5M5 9.5V20h5v-6h4v6h5V9.5',
+  clubs: 'M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.6a3.5 3.5 0 0 1 0 6.8',
+  calendar: 'M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM4 10h16M8.5 3v4M15.5 3v4',
+  events: 'M3 9V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a3 3 0 0 0 0 6v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a3 3 0 0 0 0-6zM14.5 6v2.5M14.5 10.75v2.5M14.5 15.5V18',
+  recruitment: 'M15 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 3 18.5V20M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M19 8v6M16 11h6',
+  rooms: 'M6 20V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V20M3 20h18M14.5 12h.01',
+  money: 'M19 7.5V5.5A1.5 1.5 0 0 0 17.5 4h-12A2.5 2.5 0 0 0 3 6.5v11A2.5 2.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V9a1.5 1.5 0 0 0-1.5-1.5H5.5A2.5 2.5 0 0 1 3 6.5M16.5 13.75h.01',
+  ideas: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.2 1.1 2V16h5v-.2c0-.8.5-1.5 1.1-2A6 6 0 0 0 12 3',
+  insights: 'M4 20h16M7 16v-5M12 16V6M17 16v-8',
+  system: 'M12 3 5 6v5.5c0 4.3 3 7.7 7 9.5 4-1.8 7-5.2 7-9.5V6zM9 12l2 2 4-4',
+  more: 'M4 6h16M4 12h16M4 18h16',
+  trophy: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4.5a2.5 2.5 0 0 0 2.6 3.5M17 6h2.5a2.5 2.5 0 0 1-2.6 3.5',
+  bell: 'M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 21h4',
+  check: 'M5 12.5 10 17 19 7',
+  mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  ban: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M5.6 5.6l12.8 12.8',
+  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',
+  plus: 'M12 5v14M5 12h14',
+  cap: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v5',
+  clip: 'M9 4h6v3H9zM7 5.5H5.5A1.5 1.5 0 0 0 4 7v12.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V7a1.5 1.5 0 0 0-1.5-1.5H17M8.5 14l2.5 2.5 4.5-5',
+  seal: 'M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10M8.5 12 7 21l5-3 5 3-1.5-9',
+  brief: 'M4 8h16v11H4zM9 8V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V8M4 13h16',
+  sliders: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',
+  logout: 'M15 4h3.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H15M10 16l-4-4 4-4M6 12h10',
+  spark: 'M12 3l1.9 4.8L19 9.7l-5.1 1.9L12 16.5l-1.9-4.9L5 9.7l5.1-1.9zM18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z'
+};
+const ico = (k, cls) => `<svg class="ic ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k] || ICO.more}"/></svg>`;
+const statIcon = l => /budget|transfer|to transfer|allocation|spent/i.test(l) ? 'money' : /prize|won/i.test(l) ? 'trophy' : /member|people/i.test(l) ? 'clubs' : /action|waiting on you|requests waiting|invites/i.test(l) ? 'bell' : /registration|events/i.test(l) ? 'events' : /application/i.test(l) ? 'recruitment' : /drive|booking|date/i.test(l) ? 'calendar' : /space|room/i.test(l) ? 'rooms' : /confirm|pay/i.test(l) ? 'check' : /audit/i.test(l) ? 'system' : /pathway/i.test(l) ? 'clock' : 'insights';
+const dateBox = d => { const x = pd(d); return `<div class="date${d < today() ? ' past' : ''}" aria-hidden="true"><b>${x.getDate()}</b><span>${x.toLocaleDateString('en-IN', { month: 'short' })}</span></div>`; };
 
 // ---------- navigation ----------
 const NAV = [['home', 'Home'], ['clubs', 'Clubs'], ['calendar', 'Calendar'], ['events', 'Events'], ['recruitment', 'Recruitment'], ['rooms', 'Rooms'], ['money', 'Money'], ['ideas', 'Ideas'], ['insights', 'Insights'], ['system', 'System']];
-function navOk(k) { const r = me().role; if (k === 'money') return r !== 'student' && r !== 'guest'; if (k === 'system') return r === 'admin' || S.owner || S.mode === 'local'; return true; }
-function route() { const h = (location.hash || '#home').slice(1); const m = h.match(/^(event|body)-(.+)$/); if (m) { S.route = m[1]; S.param = m[2]; } else { S.route = NAV.some(n => n[0] === h) ? h : 'home'; S.param = ''; } queue(); window.scrollTo(0, 0); }
+// Each role sees only the sections it works in, in the order it uses them most (first four go on the phone's bottom bar).
+const NAVR = {
+  student: ['home', 'events', 'calendar', 'recruitment', 'clubs', 'ideas'],
+  guest: ['home', 'events', 'calendar', 'clubs', 'ideas'],
+  poc: ['home', 'events', 'recruitment', 'money', 'calendar', 'rooms', 'clubs', 'ideas', 'insights'],
+  sac: ['home', 'events', 'money', 'calendar', 'recruitment', 'rooms', 'clubs', 'ideas', 'insights'],
+  sao: ['home', 'events', 'money', 'insights', 'calendar', 'rooms', 'clubs'],
+  chair: ['home', 'events', 'money', 'insights', 'calendar', 'clubs'],
+  pgp: ['home', 'rooms', 'calendar', 'events', 'clubs'],
+  placement: ['home', 'events', 'calendar', 'recruitment', 'clubs'],
+  accounts: ['home', 'money', 'events', 'calendar', 'clubs'],
+  admin: ['home', 'events', 'money', 'insights', 'calendar', 'recruitment', 'rooms', 'clubs', 'ideas', 'system']
+};
+function navList() { const r = me().role, l = (NAVR[r] || NAVR.guest).slice(); if (!l.includes('system') && (S.owner || S.mode === 'local')) l.push('system'); return l; }
+function navOk(k) { return navList().includes(k); }
+function route() { const h = (location.hash || '#home').slice(1); const m = h.match(/^(event|body)-(.+)$/); if (m) { S.route = m[1]; S.param = m[2]; } else { S.route = NAV.some(n => n[0] === h) ? h : 'home'; S.param = ''; } $('#nav').classList.remove('open'); queue(); window.scrollTo(0, 0); }
 
 // ---------- render ----------
 function render() {
@@ -145,16 +190,18 @@ function render() {
   const who = $('#who'); const nm = p ? p.name : a.role === 'admin' ? 'Admin' : 'Visitor';
   const out = a.role === 'none' && S.mode !== 'loading';
   who.hidden = out; $('#nav').hidden = out; document.body.classList.toggle('in', !out && S.mode !== 'loading');
-  who.innerHTML = `<span class="av">${esc(nm.replace(/^(Ms\.|Mr\.|Prof\.)\s*/, '').split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase())}</span><span class="t"><b>${esc(nm)}</b><span>${esc(ROLE[a.role] + (a.bodyId && a.role === 'poc' ? ' · ' + bname(a.bodyId) : ''))}</span></span><span class="demo">Log out</span>`;
+  who.innerHTML = `<span class="av">${esc(nm.replace(/^(Ms\.|Mr\.|Prof\.)\s*/, '').split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase())}</span><span class="t"><b>${esc(nm)}</b><span>${esc(ROLE[a.role] + (a.bodyId && a.role === 'poc' ? ' · ' + bname(a.bodyId) : ''))}</span></span><span class="demo" title="Account and log out">${ico('logout')}</span>`;
   const cur = S.route === 'event' ? 'events' : S.route === 'body' ? 'clubs' : S.route;
-  $('#nav').innerHTML = NAV.filter(n => navOk(n[0])).map(([k, l]) => `<a href="#${k}" class="${k === cur ? 'on' : ''}"${k === cur ? ' aria-current="page"' : ''}>${l}</a>`).join('');
+  const nl = navList(), lab = Object.fromEntries(NAV), split = nl.length > 5 ? 4 : nl.length;
+  const item = k => `<a href="#${k}" class="${k === cur ? 'on' : ''}"${k === cur ? ' aria-current="page"' : ''}>${ico(k)}<span>${lab[k]}</span></a>`;
+  $('#nav').innerHTML = nl.slice(0, split).map(item).join('') + (nl.length > split ? `<div class="exs">${nl.slice(split).map(item).join('')}</div><button type="button" class="more${nl.slice(split).includes(cur) ? ' on' : ''}" data-a="more" aria-label="More sections">${ico('more')}<span>More</span></button>` : '');
   let html;
   try {
     if (S.mode === 'loading') html = empty(S.stale ? 'ClubHQ can’t reach its data yet. It will appear here as soon as the connection answers.' : 'Loading ClubHQ…');
     else if (a.role === 'none') html = viewLogin();
     else if (S.mode === 'live' && !V(S.d.events).length && !S.seeding) html = viewEmptyDb();
     else if (S.mode === 'live' && S.uid && !S.d.people[S.uid] && !S.asAdmin && !S.demo) html = viewOnboard();
-    else html = (VIEW[S.route] || VIEW.home)();
+    else html = ((S.route === 'event' || S.route === 'body' || navOk(S.route)) && VIEW[S.route] || VIEW.home)();
   } catch (e) { console.error(e); html = empty('Something went wrong drawing this page: ' + e.message); }
   if (S.seeding) html = `<div class="card tint mb"><b>${esc(S.seeding.label)}</b> ${S.seeding.done} of ${S.seeding.total}${meter(S.seeding.done / Math.max(1, S.seeding.total))}</div>` + html;
   $('#main').innerHTML = html;
@@ -178,7 +225,7 @@ VIEW.home = () => {
   if (r === 'poc') return homePoc(a);
   return homeStaff(a);
 };
-function heroBox(t, sub, kps) { return `<div class="hero mb"><div style="flex:1 1 260px"><h1>${esc(t)}</h1><p>${sub}</p></div><div class="sp">${kps.map(k => `<div class="kp"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div></div>`; }
+function heroBox(t, sub, kps, eyebrow) { return `<div class="hello">${eyebrow ? `<div class="eyebrow">${esc(eyebrow)}</div>` : ''}<h1>${esc(t)}</h1>${sub ? `<p>${sub}</p>` : ''}</div><div class="stats">${kps.map(k => `<div class="stat"><span class="si">${ico(statIcon(k[1]))}</span><div><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div></div>`).join('')}</div>`; }
 function homeStudent(a) {
   const pid = a.pid, mem = memberOf(pid);
   const myApps = V(S.d.apps).filter(x => x.pid === pid);
@@ -188,7 +235,7 @@ function homeStudent(a) {
   const active = myApps.filter(x => x.status === 'applied' || x.status === 'shortlisted');
   const myRounds = V(S.d.rounds).filter(rd => active.some(x => x.bodyId === rd.bodyId) && rd.date >= today()).sort((x, y) => (x.date + x.start).localeCompare(y.date + y.start));
   const rated = S.d.tam[pid];
-  let h = heroBox('Hello, ' + (a.p ? a.p.name.split(' ')[0] : 'there'), mem ? 'Member of ' + esc(bname(mem)) : 'Not in a club or committee yet. You can join one.', [[String(myRegs.filter(x => S.d.events[x.eventId].date >= today()).length), 'upcoming registrations'], [String(active.length), 'live applications'], [inr(sum(myP, x => x.amount)), 'prize money won']]);
+  let h = heroBox('Hello, ' + (a.p ? a.p.name.split(' ')[0] : 'there'), mem ? 'Member of ' + esc(bname(mem)) : 'Not in a club or committee yet. You can join one.', [[String(myRegs.filter(x => S.d.events[x.eventId].date >= today()).length), 'upcoming registrations'], [String(active.length), 'live applications'], [inr(sum(myP, x => x.amount)), 'prize money won']], a.role === 'guest' ? 'Visitor' : 'Student');
   h += '<div class="g">';
   if (myP.length) h += `<div class="c12"><h2 class="mb">My prize money</h2>${myP.map(p => prizeCard(p)).join('<div style="height:10px"></div>')}</div>`;
   h += `<div class="card c6"><h2>My recruitment <a class="r" href="#recruitment">Open drives</a></h2>${myApps.length ? `<div class="list">${myApps.map(x => qi(bname(x.bodyId), (x.note && x.note !== appStatus(x)[0] ? esc(x.note) : appStatus(x)[0]), badge(appStatus(x)[0], appStatus(x)[1]))).join('')}</div>` : empty('No applications yet.')}
@@ -228,9 +275,9 @@ function upcomingDrives(bid) {
 }
 function homePoc(a) {
   const bid = a.bodyId, b = B[bid], bg = budget(bid), mem = V(S.d.people).filter(p => p.memberOf === bid).length, tasks = pocTasks(bid), dr = upcomingDrives(bid);
-  let h = heroBox(b.name, 'Hello ' + esc(a.p.name.split(' ')[0]) + ' · POC' + (b.tag ? ' · ' + esc(b.tag) : ''), [[inr(bg.rem), 'budget remaining'], [String(mem), 'members'], [String(dr.length), 'upcoming drives'], [String(tasks.length), 'actions for you']]);
-  h += `<div class="row mb">${btn('New event (pre-event form)', 'evform', '', 'p')}${btn('Schedule a recruitment round', 'round', '')}${btn('Log expense or sponsorship', 'expense', '')}${btn('Recruitment drive settings', 'drive', bid)}</div><div class="g">`;
-  h += `<div class="card c7"><h2>Needs your action</h2>${tasks.length ? `<div class="list">${tasks.join('')}</div>` : empty('All clear. Nothing waiting on you.')}</div>`;
+  let h = heroBox('Hello, ' + a.p.name.split(' ')[0], b.tag ? esc(b.tag) : 'Everything your ' + (b.kind === 'committee' ? 'committee' : 'club') + ' needs, in one place.', [[inr(bg.rem), 'budget remaining'], [String(mem), 'members'], [String(dr.length), 'upcoming drives'], [String(tasks.length), 'actions for you']], 'POC · ' + b.name);
+  h += `<div class="qa">${btn('New event (pre-event form)', 'evform', '', 'p')}${btn('Schedule a recruitment round', 'round', '')}${btn('Log expense or sponsorship', 'expense', '')}${btn('Recruitment drive settings', 'drive', bid)}</div><div class="g">`;
+  h += `<div class="card c7"><h2>Needs your action <span class="ct">${tasks.length}</span></h2>${tasks.length ? `<div class="list">${tasks.join('')}</div>` : empty('All clear. Nothing waiting on you.')}</div>`;
   h += `<div class="card c5"><h2>Budget <a class="r" href="#money">Details</a></h2><div class="row"><span class="num" style="font-size:26px;font-weight:700">${inr(bg.rem)}</span><span class="mut">left of ${inr(bg.avail)}</span></div>${meter(bg.pct)}<div class="sm mut mt">Spent ${inr(bg.spent)} · pending ${inr(bg.pend)} · sponsorship ${inr(bg.spon)}</div>${bg.pct >= .8 ? `<div class="mt">${badge('80% of budget used', 'x')}</div>` : ''}${bg.risk ? `<div class="sm mt" style="color:var(--bad)">At the current pace, the budget runs out around ${bg.exhaust.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}.</div>` : ''}</div>`;
   h += `<div class="card c12"><h2>Upcoming drives <a class="r" href="#body-${bid}">Club page</a></h2>${dr.length ? `<div class="list">${dr.join('')}</div>` : empty('No upcoming drives yet.')}</div>`;
   return h + '</div>';
@@ -263,9 +310,9 @@ function homeStaff(a) {
     sec.push(['Waiting across ClubHQ', [qi(pend + ' events in pre-event approval', 'SAC, SA Office, Chair and Placement queues', btn('Insights', 'go', 'insights', 's')), qi(roomQueue().length + ' room requests', 'PGP Office queue', btn('Rooms', 'go', 'rooms', 's')), qi(V(S.d.prizes).filter(p => prizeInfo(p).late).length + ' delayed prize payouts', 'Across all bodies', btn('Money', 'go', 'money', 's'))]]);
     kp = [[String(V(S.d.people).length), 'people'], [String(evs().length), 'events'], [String(V(S.d.audit).length), 'audit entries']];
   }
-  let h = heroBox(ROLE[r], a.p ? 'Hello ' + esc(a.p.name) : (S.mode === 'local' ? 'Offline preview with sample data. Log out to sign in through another portal.' : 'Owner view. Log out and sign in through another portal to try its workflow.'), kp);
-  if (r === 'placement') h += `<div class="row mb">${btn('Block a placement date', 'block', '', 'p')}</div>`;
-  h += '<div class="g">' + sec.map(([t, l]) => `<div class="card c12"><h2>${esc(t)} <span class="r mut">${l.length}</span></h2>${l.length ? (r === 'accounts' ? l.join('<div style="height:10px"></div>') : `<div class="list">${l.join('')}</div>`) : empty('Nothing waiting.')}</div>`).join('') + '</div>';
+  let h = heroBox(a.p ? 'Hello, ' + a.p.name.replace(/^(Ms\.|Mr\.|Prof\.|Dr\.)\s*/, '').split(' ')[0] : ROLE[r], a.p ? '' : (S.mode === 'local' ? 'Offline preview with sample data. Log out to sign in through another portal.' : 'Owner view. Log out and sign in through another portal to try its workflow.'), kp, ROLE[r]);
+  if (r === 'placement') h += `<div class="qa">${btn('Block a placement date', 'block', '', 'p')}</div>`;
+  h += '<div class="g">' + sec.map(([t, l]) => `<div class="card c12"><h2>${esc(t)} <span class="ct">${l.length}</span></h2>${l.length ? (r === 'accounts' ? l.join('<div style="height:10px"></div>') : `<div class="list">${l.join('')}</div>`) : empty('Nothing waiting.')}</div>`).join('') + '</div>';
   return h;
 }
 function roomQueue() {
@@ -323,8 +370,8 @@ VIEW.events = () => {
   const canNew = R('poc') || R('sac');
   const tabs = [['upcoming', 'Upcoming'], ['pending', 'In approval'], ['past', 'Past'], ['all', 'All']].map(([k, t]) => `<button type="button" class="${f === k ? 'on' : ''}" data-a="ui" data-x="evF" data-y="${k}">${t}</button>`).join('');
   return hdr('Events', 'Pre-event approval, rooms, promotion, registration, post-event and prizes in one place.', canNew ? btn('New event', 'evform', '', 'p') : '') +
-    `<div class="row mb"><div class="tabs">${tabs}</div><select data-ui="evBody" aria-label="Club" style="max-width:280px" class="sp"><option value="">All clubs and committees</option>${C.BODIES.map(b => `<option value="${b.id}" ${b.id === bf ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></div>` +
-    `<div class="card"><div class="list">${l.map(e => { const rg = regsOf(e.id).filter(r => r.status === 'registered').length; return `<div class="it">${bdot(e.bodyId)}<div class="b"><a href="#event-${e.id}"><b>${esc(e.name)}</b></a><span class="mut">${niceS(e.date)} · ${t12(e.start)} · ${esc(bname(e.bodyId))} · ${esc(e.type)}${e.reg && e.reg.open && e.status === 'approved' ? ' · ' + rg + (e.reg.capacity ? '/' + e.reg.capacity : '') + ' registered' : ''}</span></div>${badge(...evStatus(e))}${regOpen(e) && (R('student')) ? (regsOf(e.id).some(r => r.pid === me().pid) ? badge('Registered', 'ok') : btn('Register', 'reg', e.id, 'p s')) : ''}</div>`; }).join('') || empty('No events here.')}</div></div>`;
+    `<div class="row mb" style="margin-bottom:16px"><div class="tabs">${tabs}</div><select data-ui="evBody" aria-label="Club" style="max-width:280px" class="sp"><option value="">All clubs and committees</option>${C.BODIES.map(b => `<option value="${b.id}" ${b.id === bf ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></div>` +
+    `<div class="card"><div class="row sm mut mb">${l.length} event${l.length === 1 ? '' : 's'}</div><div class="list">${l.map(e => { const rg = regsOf(e.id).filter(r => r.status === 'registered').length; return `<div class="it">${dateBox(e.date)}<div class="b"><a href="#event-${e.id}"><b>${esc(e.name)}</b></a><span class="mut">${pd(e.date).toLocaleDateString('en-IN', { weekday: 'short' })} · ${t12(e.start)} · ${bdot(e.bodyId)} ${esc(bname(e.bodyId))} · ${esc(e.type)}${e.reg && e.reg.open && e.status === 'approved' ? ' · ' + rg + (e.reg.capacity ? '/' + e.reg.capacity : '') + ' registered' : ''}</span></div>${badge(...evStatus(e))}${regOpen(e) && (R('student')) ? (regsOf(e.id).some(r => r.pid === me().pid) ? badge('Registered', 'ok') : btn('Register', 'reg', e.id, 'p s')) : ''}</div>`; }).join('') || empty('No events here.')}</div></div>`;
 };
 VIEW.event = () => {
   const e = S.d.events[S.param]; if (!e) return empty('Event not found.');
@@ -416,10 +463,13 @@ VIEW.money = () => {
   const pz = V(S.d.prizes).filter(p => !bf || p.bodyId === bf).sort((x, y) => x.stage - y.stage || (prizeInfo(y).late - prizeInfo(x).late));
   const ex = V(S.d.expenses).filter(x => !bf || x.bodyId === bf).sort((x, y) => y.at - x.at);
   let h = hdr('Money', 'Budgets, expenses, sponsorship and the prize-money pathway.', (R('poc') || R('sac')) ? btn('Log expense or sponsorship', 'expense', '', 'p') : '');
-  h += `<div class="g mb"><div class="kpi c3"><div class="n">${inr(tot.alloc)}</div><div class="l">annual allocation, all bodies (sample)</div></div><div class="kpi c3"><div class="n">${inr(tot.spent)}</div><div class="l">spent (approved)</div></div><div class="kpi c3"><div class="n">${inr(tot.spon)}</div><div class="l">sponsorship added</div></div><div class="kpi c3"><div class="n">${inr(sum(V(S.d.prizes).filter(p => p.stage < 8), p => p.amount))}</div><div class="l">prize money not yet credited</div></div></div>`;
-  h += `<div class="g"><div class="card c12"><h2>Budgets <span class="r mut">Remaining = allocation + sponsorship − approved spend</span></h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Body</th><th style="width:28%">Used</th><th class="num">Allocation</th><th class="num">Sponsorship</th><th class="num">Spent</th><th class="num">Pending</th><th class="num">Remaining</th><th>Forecast</th></tr></thead><tbody>${rows.filter(r => !own || r.b.id === own).map(({ b, g }) => `<tr><td><a href="#body-${b.id}">${esc(b.name)}</a></td><td>${meter(g.pct)}<span class="sm mut">${Math.round(g.pct * 100)}%</span>${g.pct >= .8 ? ' ' + badge('80%+', 'x') : ''}</td><td class="num">${inr(g.alloc)}</td><td class="num">${inr(g.spon)}</td><td class="num">${inr(g.spent)}</td><td class="num">${inr(g.pend)}</td><td class="num"><b>${inr(g.rem)}</b></td><td class="sm">${g.risk ? `<span style="color:var(--bad)">Runs out ~${g.exhaust.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' })}</span>` : '<span class="mut">Lasts the year</span>'}</td></tr>`).join('')}</tbody></table></div></div>`;
+  const og = own ? budget(own) : null, pend = inr(sum(V(S.d.prizes).filter(p => p.stage < 8 && (!own || p.bodyId === own)), p => p.amount));
+  const tiles = og ? [[inr(og.rem), 'remaining of ' + inr(og.avail), 'money'], [inr(og.spent), 'spent (approved)', 'check'], [inr(og.spon), 'sponsorship added', 'plus'], [pend, 'prize money not yet credited', 'trophy']]
+    : [[inr(tot.alloc), 'annual allocation, all bodies', 'money'], [inr(tot.spent), 'spent (approved)', 'check'], [inr(tot.spon), 'sponsorship added', 'plus'], [pend, 'prize money not yet credited', 'trophy']];
+  h += `<div class="stats">${tiles.map(([v, l, i]) => `<div class="stat"><span class="si">${ico(i)}</span><div><b>${v}</b><span>${esc(l)}</span></div></div>`).join('')}</div>`;
+  h += `<div class="g"><div class="card c12"><h2>${own ? 'Budget' : 'Budgets'} <span class="r mut">Remaining = allocation + sponsorship − approved spend</span></h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Body</th><th style="width:28%">Used</th><th class="num">Allocation</th><th class="num">Sponsorship</th><th class="num">Spent</th><th class="num">Pending</th><th class="num">Remaining</th><th>Forecast</th></tr></thead><tbody>${rows.filter(r => !own || r.b.id === own).map(({ b, g }) => `<tr><td><a href="#body-${b.id}">${esc(b.name)}</a></td><td>${meter(g.pct)}<span class="sm mut">${Math.round(g.pct * 100)}%</span>${g.pct >= .8 ? ' ' + badge('80%+', 'x') : ''}</td><td class="num">${inr(g.alloc)}</td><td class="num">${inr(g.spon)}</td><td class="num">${inr(g.spent)}</td><td class="num">${inr(g.pend)}</td><td class="num"><b>${inr(g.rem)}</b></td><td class="sm">${g.risk ? `<span style="color:var(--bad)">Runs out ~${g.exhaust.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' })}</span>` : '<span class="mut">Lasts the year</span>'}</td></tr>`).join('')}</tbody></table></div></div>`;
   if (!own) h += `<div class="c12 row"><select data-ui="mBody" aria-label="Filter by body" style="max-width:320px"><option value="">All clubs and committees</option>${C.BODIES.map(b => `<option value="${b.id}" ${b.id === bf ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></div>`;
-  h += `<div class="c12"><h2 class="mb">Prize-money pathway <span class="mut sm">${pz.length} prizes · ${pz.filter(p => prizeInfo(p).late).length} delayed</span></h2>${pz.map(p => prizeCard(p)).join('<div style="height:10px"></div>') || empty('No prizes.')}</div>`;
+  h += `<div class="c12"><h2 class="mb" style="margin-top:6px">Prize-money pathway <span class="mut sm" style="font-weight:500">${pz.length} prizes · ${pz.filter(p => prizeInfo(p).late).length} delayed</span></h2>${pz.map(p => prizeCard(p)).join('<div style="height:10px"></div>') || empty('No prizes.')}</div>`;
   h += `<div class="card c12"><h2>Expense ledger</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Date</th><th>Body</th><th>Description</th><th>Type</th><th>Bill</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead><tbody>${ex.slice(0, 80).map(x => `<tr><td class="nw sm">${nice(x.date)}</td><td class="sm">${esc(bname(x.bodyId))}</td><td>${esc(x.desc)}</td><td class="sm">${esc(CAT[x.category])}</td><td class="sm">${esc(x.billNo)}${x.billNo && !x.gst ? ' ' + badge('No GST', 'x') : ''}</td><td class="num" style="color:${x.category === 'sponsorship' ? 'var(--ok)' : 'inherit'}">${x.category === 'sponsorship' ? '+' : ''}${inr(x.amount)}</td><td>${badge(x.status, x.status === 'approved' ? 'ok' : x.status === 'pending' ? 'w' : 'x')}</td><td class="nw">${x.status === 'pending' && !x.eventId && R('sac') ? btn('Approve', 'xok', x.id, 'ok s') + btn('Reject', 'xno', x.id, 'no s') : ''}</td></tr>`).join('')}</tbody></table></div>${ex.length > 80 ? '<p class="sm mut">Showing the latest 80.</p>' : ''}</div></div>`;
   return h;
 };
@@ -438,6 +488,8 @@ const STAFF_ID = { sao1: 'sao.office', chair1: 'chair.sa', pgp1: 'pgp.office', p
 const loginId = p => p.roll || STAFF_ID[p.id] || p.id;
 const CFGD = () => window.CHQ_CONFIG || { collegeDomain: 'iimraipur.ac.in', demoPassword: 'clubhq' };
 const DEMO_PW = window.CHQ_AUTH ? CFGD().demoPassword : 'clubhq';
+// AI runs inside Claude, or in the standalone app once config.js has an aiProxy URL.
+const aiOn = () => window.CHQ_CONFIG ? !!(window.CHQ_AUTH && CFGD().aiProxy) : !!window.claude;
 let installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; queue(); });
 function installBox() {
@@ -448,12 +500,15 @@ function installBox() {
 function viewLogin() {
   const pr = S.ui.portal, own = S.uid && S.d.people[S.uid];
   const tiles = PORTALS.filter(([r]) => r !== 'admin' || S.owner || S.mode === 'local');
-  if (!pr) return `${window.CHQ_SETUP ? `<div class="card tint mb sm">Preview mode: ${esc(window.CHQ_SETUP)} Data stays on this device.</div>` : ''}<div class="login"><div class="lhero"><svg viewBox="0 0 40 40" aria-hidden="true" class="lmark"><use href="#logo"/></svg><h1>Sign in to ClubHQ</h1><p>One place to join, run and fund every club and committee at IIM Raipur. Choose your portal.</p></div><div class="portals">${tiles.map(([r, t, d, k]) => `<button type="button" class="portal" data-a="portal" data-x="${r}"><span class="pm">${k}</span><span><b>${esc(t)}</b><span>${esc(d)}</span></span></button>`).join('')}</div>${installBox()}</div>`;
+  const PIC = { student: 'cap', poc: 'clubs', sac: 'clip', sao: 'system', chair: 'seal', pgp: 'rooms', placement: 'brief', accounts: 'money', admin: 'sliders' };
+  const tile = ([r, t, d]) => `<button type="button" class="portal" data-a="portal" data-x="${r}"><span class="pm">${ico(PIC[r])}</span><span><b>${esc(t)}</b><span>${esc(d)}</span></span></button>`;
+  const groups = [['Students and clubs', ['student', 'poc']], ['Approvals', ['sac', 'sao', 'chair']], ['Offices', ['pgp', 'placement', 'accounts', 'admin']]];
+  if (!pr) return `${window.CHQ_SETUP ? `<div class="card tint mb sm">Preview mode: ${esc(window.CHQ_SETUP)} Data stays on this device.</div>` : ''}<div class="login"><div class="lwrap"><div class="lbrand"><svg viewBox="0 0 40 40" aria-hidden="true" class="lmark"><use href="#logo"/></svg><h1>Sign in to ClubHQ</h1><p>One place to join, run and fund every club and committee at IIM Raipur.</p><ul><li>${ico('recruitment')}Clash-free recruitment, one profile</li><li>${ico('events')}Events approved end to end</li><li>${ico('rooms')}Rooms allotted by the PGP Office</li><li>${ico('trophy')}Prize money tracked to the rupee</li></ul></div><div>${groups.map(([g, rs]) => { const ts = tiles.filter(x => rs.includes(x[0])); return ts.length ? `<div class="pgroup"><h3>${g}</h3><div class="portals">${ts.map(tile).join('')}</div></div>` : ''; }).join('')}</div></div>${installBox()}</div>`;
   const [r, t] = PORTALS.find(x => x[0] === pr);
   if (r === 'admin') return `<div class="login"><div class="card lcard">${btn('‹ All portals', 'portal', '', 's')}<h2 class="mt">Admin</h2>${S.sa ? `<p class="mut">Sign in with the admin\u2019s Google account.</p>${btn('Sign in with Google', 'google', '', 'p')}` : `<p class="mut">Signed in with your Claude account as the owner of ClubHQ.</p>${btn('Continue as admin', 'ownin', 'admin', 'p')}`}</div></div>`;
   const src = V(S.d.people).some(p => p.sample) ? S.d.people : (S.localPeople || {});
   const accts = V(src).filter(p => p.sample && p.role === r).sort((x, y) => r === 'poc' ? bname(x.bodyId).localeCompare(bname(y.bodyId)) : loginId(x).localeCompare(loginId(y)));
-  return `<div class="login"><div class="card lcard">${btn('‹ All portals', 'portal', '', 's')}<h2 class="mt">${esc(t)}</h2><p class="mut sm">${esc(PORTALS.find(x => x[0] === pr)[2])}</p>
+  return `<div class="login"><div class="card lcard">${btn('‹ All portals', 'portal', '', 's')}<div class="row mt" style="gap:12px"><span class="pm" style="width:40px;height:40px;border-radius:11px;background:var(--mt);color:var(--m);display:grid;place-items:center">${ico(PIC[r])}</span><h2>${esc(t)}</h2></div><p class="mut sm">${esc(PORTALS.find(x => x[0] === pr)[2])}</p>
   ${own && own.role === r ? `<div class="card tint mb"><b>${esc(own.name)}</b><div class="sm mut mb">Your own ClubHQ profile, linked to your Claude account</div>${btn('Continue as ' + own.name.split(' ')[0], 'ownin', '', 'p')}</div>` : ''}
   ${S.uid && !own && r === 'student' && S.mode === 'live' ? `<div class="card tint mb"><b>New here?</b><div class="sm mut mb">Create your own student profile, linked to your Claude account.</div>${btn('Create my profile', 'ownin', 'new', 'p')}</div>` : ''}
   <form id="lf" onsubmit="return false" class="fg" style="grid-template-columns:1fr"><label class="f">${r === 'student' || r === 'poc' || r === 'sac' ? 'Roll number' : 'Office ID'}<select name="u">${accts.map(p => `<option value="${p.id}">${esc(loginId(p))} · ${esc(p.name)}${r === 'poc' ? ' · ' + esc(bname(p.bodyId)) : r === 'student' ? ' · ' + esc(p.memberOf ? bname(p.memberOf) : 'no club yet') : ''}</option>`).join('')}</select></label><label class="f">Password<input type="password" name="pw" autocomplete="current-password"></label><div class="err" id="lerr" role="alert"></div>${btn('Sign in', 'signin', r, 'p')}</form>
@@ -464,9 +519,16 @@ function chatBody() { return S.ui.qa.map(m => `<div class="msg ${m.r}">${esc(m.t
 function renderChat() {
   let w = $('#aiw'); const on = me().role !== 'none' && S.mode !== 'loading';
   if (!on) { if (w) w.remove(); return; }
-  if (!w) { w = document.createElement('div'); w.id = 'aiw'; document.body.appendChild(w); w.innerHTML = `<button type="button" class="fab" data-a="chat" aria-label="Open the ClubHQ assistant" aria-expanded="false"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3l1.9 4.8L19 9.7l-5.1 1.9L12 16.5l-1.9-4.9L5 9.7l5.1-1.9z" fill="currentColor"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="currentColor"/></svg></button><section class="chatp" hidden aria-label="ClubHQ assistant"><div class="ch"><b>ClubHQ assistant</b><span class="sm">Drafts; people approve</span>${btn('Close', 'chat', '', 's')}</div><div class="chat" id="chat"></div><div class="ci"><input id="qaIn" placeholder="Ask a question" aria-label="Question">${btn('Ask', 'ask', '', 'p s')}</div><p class="cn">Also inside forms: drafts the pre-event form, checks post-event reports, writes promotion copy.</p></section>`; }
+  if (!w) {
+    w = document.createElement('div'); w.id = 'aiw'; document.body.appendChild(w);
+    const fab = `<button type="button" class="fab" data-a="chat" aria-label="Open the ClubHQ assistant" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="${ICO.spark}" fill="currentColor"/></svg></button>`;
+    const li = (i, t) => `<li>${ico(i)}<span>${t}</span></li>`;
+    w.innerHTML = fab + (aiOn()
+      ? `<section class="chatp" hidden aria-label="ClubHQ assistant"><div class="ch"><b>ClubHQ assistant</b><span class="sm">Drafts; people approve</span>${btn('Close', 'chat', '', 's')}</div><div class="chat" id="chat"></div><div class="ci"><input id="qaIn" placeholder="Ask a question" aria-label="Question">${btn('Ask', 'ask', '', 'p s')}</div><p class="cn">Also inside forms: drafts the pre-event form, checks post-event reports, writes promotion copy.</p></section>`
+      : `<section class="chatp" hidden aria-label="About the ClubHQ assistant"><div class="ch"><b>ClubHQ assistant</b><span class="sm">Off in this deployment</span>${btn('Close', 'chat', '', 's')}</div><div class="aix"><p style="margin:0">An AI agent that works <b>alongside</b> POCs and offices. It drafts and checks; a person always reviews and approves (human in the loop).</p><ul>${li('clip', '<b>Drafts the pre-event form</b> from a one-line description, for the POC to edit and submit.')}${li('check', '<b>Checks the post-event report</b> against the SAC checklist before it is submitted: bills, GST numbers, consent forms.')}${li('mail', '<b>Writes promotion copy</b> for posters, social posts and mass mail.')}${li('insights', '<b>Answers questions</b> from ClubHQ\u2019s live data, such as \u201cWhich competitions this month have prize money?\u201d')}</ul><div class="note"><b>Switched off to save API cost.</b> It runs through a small Cloudflare Worker that keeps the API key off users\u2019 devices. Turning it on needs an Anthropic API key and one line in config.js.</div></div></section>`);
+  }
   const p = w.querySelector('.chatp'); p.hidden = !S.ui.chat; w.querySelector('.fab').setAttribute('aria-expanded', S.ui.chat ? 'true' : 'false'); w.querySelector('.fab').hidden = !!S.ui.chat;
-  const c = $('#chat'); const html = chatBody() + (S.ui.busy ? '<div class="msg a">Thinking…</div>' : ''); if (c.dataset.h !== html) { c.innerHTML = html; c.dataset.h = html; c.scrollTop = c.scrollHeight; }
+  const c = $('#chat'); if (!c) return; const html = chatBody() + (S.ui.busy ? '<div class="msg a">Thinking…</div>' : ''); if (c.dataset.h !== html) { c.innerHTML = html; c.dataset.h = html; c.scrollTop = c.scrollHeight; }
 }
 
 // ===== INSIGHTS =====
@@ -560,7 +622,7 @@ function evForm(id, pre) {
   const bid = id ? e.bodyId : a.bodyId;
   const o = (v, cur) => `<option ${v === cur ? 'selected' : ''}>${esc(v)}</option>`;
   openModal(id ? 'Edit pre-event form' : 'New event: pre-event form', `
-  <div class="card tint"><div class="row"><b>AI draft</b><span class="sm mut">Describe the event in a line or two. The assistant fills the form; you review it.</span></div><div class="row mt"><input id="ainote" placeholder="e.g. Finance quiz for PGP1 teams of 2, 3 rounds, about 40 teams, need projector" style="flex:1" aria-label="Short description for AI">${btn('Draft with AI', 'aidraft', '', 's')}</div></div>
+  ${aiOn() ? `<div class="card tint"><div class="row"><b>AI draft</b><span class="sm mut">Describe the event in a line or two. The assistant fills the form; you review it.</span></div><div class="row mt"><input id="ainote" placeholder="e.g. Finance quiz for PGP1 teams of 2, 3 rounds, about 40 teams, need projector" style="flex:1" aria-label="Short description for AI">${btn('Draft with AI', 'aidraft', '', 's')}</div></div>` : ''}
   <div class="sm mut">${esc(bname(bid))} · PGP batch ${esc(a.p ? a.p.batch : '')} · AY 2026–27 · coordinator ${esc(a.p ? a.p.name : '')}</div>
   <div class="fg"><label class="f" style="grid-column:1/-1">Event name<input name="name" value="${esc(e.name)}" required></label><label class="f">Type<select name="type">${C.EVENT_TYPES.map(t => o(t, e.type)).join('')}</select></label><label class="f">Date<input type="date" name="date" value="${e.date}"></label><label class="f">Start<input type="time" name="start" value="${e.start}"></label><label class="f">End<input type="time" name="end" value="${e.end}"></label><label class="f">Expected turnout<input type="number" name="expected" min="1" value="${e.expected}"></label><label class="f">Budget head<input name="budgetHead" value="${esc(e.budgetHead)}"></label></div>
   <label class="f">Event description<textarea name="description">${esc(e.description)}</textarea></label>
@@ -664,7 +726,7 @@ const A = {
   roomreq: x => { const e = S.d.events[x]; openModal('Request a room', `<p class="sm mut">${esc(e.name)} · ${niceS(e.date)} · ${t12(e.start)}–${t12(e.end)}</p><label class="f">Seats needed<input type="number" name="size" min="1" value="${e.expected || 40}"></label>`, async f => { need(tmin(e.start) >= 1020 && tmin(e.end) <= 1380, 'Rooms can be booked only between 5 PM and 11 PM. Edit the event time first.'); await save('events', { ...clone(e), room: { status: 'requested', roomId: '', size: +fv(f, 'size') || 40, at: Date.now() } }); log('Requested room', e.name); toast('Sent to the PGP Office'); }, { submit: 'Send request' }); },
   allot: async (x, k) => { const sel = $('#al_' + x); const rid = sel && sel.value; if (!rid) return toast('No free room fits. Decline or ask the POC to change the time.'); const d = clone(S.d[k][x]); d.room = { ...d.room, status: 'allotted', roomId: rid, by: me().pid, at: Date.now() }; await save(k, d); log('Allotted ' + RM[rid].name, d.name || d.type); toast(RM[rid].name + ' allotted'); },
   decline: (x, k) => openModal('Decline room request', `<label class="f">Reason<textarea name="r"></textarea></label>`, async f => { const d = clone(S.d[k][x]); d.room = { ...d.room, status: 'declined', remark: fv(f, 'r'), by: me().pid, at: Date.now() }; await save(k, d); log('Declined room', d.name || d.type); }, { submit: 'Decline' }),
-  promo: x => { const e = S.d.events[x]; openModal('Request promotion approval', `<p class="sm mut">SAC and the SA Office approve every request. Media & PR also approves posters and social posts; the IT Committee also approves mass mail.</p><div class="row"><label class="chk"><input type="checkbox" name="poster" checked> Poster</label><label class="chk"><input type="checkbox" name="social" checked> Social media</label><label class="chk"><input type="checkbox" name="mail"> Mass mail</label></div><label class="f">Promotion text<textarea name="text" id="ptext" style="min-height:140px"></textarea></label><div>${btn('Write copy with AI', 'aipromo', x, 's')}</div>`, async f => { const ch = ['poster', 'social', 'mail'].filter(c => fc(f, c)); need(ch.length, 'Pick at least one channel.'); need(fv(f, 'text').length > 10, 'Add the promotion text.'); const needs = ['sac', 'sao'].concat(ch.some(c => c !== 'mail') ? ['mpr'] : [], ch.includes('mail') ? ['it'] : []); await save('events', { ...clone(e), promo: { status: 'pending', channels: ch, text: fv(f, 'text'), need: needs, acts: {}, at: Date.now() } }); log('Requested promotion', e.name); toast('Sent for approval'); }, { submit: 'Send for approval' }); },
+  promo: x => { const e = S.d.events[x]; openModal('Request promotion approval', `<p class="sm mut">SAC and the SA Office approve every request. Media & PR also approves posters and social posts; the IT Committee also approves mass mail.</p><div class="row"><label class="chk"><input type="checkbox" name="poster" checked> Poster</label><label class="chk"><input type="checkbox" name="social" checked> Social media</label><label class="chk"><input type="checkbox" name="mail"> Mass mail</label></div><label class="f">Promotion text<textarea name="text" id="ptext" style="min-height:140px"></textarea></label>${aiOn() ? `<div>${btn('Write copy with AI', 'aipromo', x, 's')}</div>` : ''}`, async f => { const ch = ['poster', 'social', 'mail'].filter(c => fc(f, c)); need(ch.length, 'Pick at least one channel.'); need(fv(f, 'text').length > 10, 'Add the promotion text.'); const needs = ['sac', 'sao'].concat(ch.some(c => c !== 'mail') ? ['mpr'] : [], ch.includes('mail') ? ['it'] : []); await save('events', { ...clone(e), promo: { status: 'pending', channels: ch, text: fv(f, 'text'), need: needs, acts: {}, at: Date.now() } }); log('Requested promotion', e.name); toast('Sent for approval'); }, { submit: 'Send for approval' }); },
   aipromo: async (x, y, el) => { const e = S.d.events[x]; el.disabled = true; el.textContent = 'Writing…'; try { const t = await ai(`Write promotion copy for an IIM Raipur student event. Facts (use only these): ${JSON.stringify({ name: e.name, club: bname(e.bodyId), type: e.type, date: nice(e.date), time: t12(e.start) + '-' + t12(e.end), venue: e.room && e.room.status === 'allotted' ? RM[e.room.roomId].name : 'to be announced', prizes: e.prizes, registration: e.reg, description: e.description })}. Give: a poster headline (max 8 words), a social caption (max 50 words), and a short mail (subject line + 60 words). Plain text, labelled sections, no hashtags spam, no emojis, register on ClubHQ.`); $('#ptext').value = t.trim(); toast('Draft written. Edit before sending.'); } catch (e2) { toast(e2.message); } finally { el.disabled = false; el.textContent = 'Write copy with AI'; } },
   promook: async (x, y) => decidePromo(x, y, true),
   promono: async (x, y) => decidePromo(x, y, false),
@@ -715,6 +777,8 @@ const A = {
   },
 };
 A.select = async x => selectApp(x);
+A.more = () => $('#nav').classList.toggle('open');
+document.addEventListener('click', ev => { const n = $('#nav'); if (n.classList.contains('open') && !ev.target.closest('#nav')) n.classList.remove('open'); });
 
 async function decideEvent(id, ok, remark) {
   const e = clone(S.d.events[id]), step = e.chain[e.stage];
@@ -807,7 +871,7 @@ function postForm(id) {
   <fieldset><legend>Items procured / expenses incurred (bills)</legend>${lines('bill', ls, 'Add bill')}</fieldset>
   ${isComp ? `<fieldset><legend>Evaluators / judges</legend>${lines('judge', po.judges || [], 'Add judge')}</fieldset>` : ''}
   <fieldset><legend>Checklist of documents submitted</legend>${CHECK.filter(([k]) => isComp || !['judge', 'consent', 'result', 'bank'].includes(k)).map(([k, l]) => `<label class="chk"><input type="checkbox" name="ck_${k}" ${po.checklist && po.checklist[k] ? 'checked' : ''}> ${esc(l)}</label>`).join('')}</fieldset>
-  <div class="card tint"><div class="row"><b>Check before submitting</b>${btn('Check with AI', 'aicheck', id, 's')}</div><div id="chkout" class="sm mt">Runs ClubHQ’s rules first, then an AI review. You decide what to fix.</div></div>`, async f => {
+  <div class="card tint"><div class="row"><b>Check before submitting</b>${aiOn() ? btn('Check with AI', 'aicheck', id, 's') : ''}</div><div id="chkout" class="sm mt">Runs ClubHQ’s rules first, then an AI review. You decide what to fix.</div></div>`, async f => {
     const d = postDraft(f, e), rules = postRules(e, d).filter(r => !/Spend|Attendance/.test(r));
     if (rules.length) throw new Error('Fix first: ' + rules[0] + (rules.length > 1 ? ' (+' + (rules.length - 1) + ' more; use the check button)' : ''));
     const ev = clone(e), a = me();
