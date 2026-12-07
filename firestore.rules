@@ -10,8 +10,8 @@ service cloud.firestore {
     function mapped() { return signed() && exists(/databases/$(db)/documents/users/$(request.auth.uid)); }
     function pid() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data.personId; }
     function role() { return get(/databases/$(db)/documents/people/$(pid())).data.role; }
-    function is(rs) { return mapped() && exists(/databases/$(db)/documents/people/$(pid())) && role() in rs; }
-    function staff() { return admin() || is(['poc', 'sac', 'sao', 'chair', 'pgp', 'placement', 'accounts']); }
+    function hasRole(rs) { return mapped() && exists(/databases/$(db)/documents/people/$(pid())) && role() in rs; }
+    function staff() { return admin() || hasRole(['poc', 'sac', 'sao', 'chair', 'pgp', 'placement', 'accounts']); }
     function only(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
 
     match /users/{uid} {
@@ -25,7 +25,7 @@ service cloud.firestore {
     match /people/{id} {
       allow read: if signed();
       allow create: if admin() || (college() && id == request.auth.uid && request.resource.data.role == 'student' && request.resource.data.memberOf == '');
-      allow update: if admin() || (is(['poc', 'sac']) && only(['memberOf']));
+      allow update: if admin() || (hasRole(['poc', 'sac']) && only(['memberOf']));
       allow delete: if admin();
     }
     match /events/{id} { allow read: if signed(); allow write: if staff(); }
@@ -34,7 +34,7 @@ service cloud.firestore {
     match /apps/{id} {
       allow read: if signed();
       allow create: if admin() || (mapped() && request.resource.data.pid == pid());
-      allow update, delete: if admin() || is(['poc', 'sac']);
+      allow update, delete: if admin() || hasRole(['poc', 'sac']);
     }
     match /regs/{id} {
       allow read: if signed();
@@ -48,7 +48,7 @@ service cloud.firestore {
       allow update: if mapped() && resource.data.personId == pid() && resource.data.stage == 7 && request.resource.data.stage == 8 && only(['stage', 'chain']);
     }
     match /expenses/{id} { allow read: if signed(); allow write: if staff(); }
-    match /blocks/{id} { allow read: if signed(); allow write: if admin() || is(['placement']); }
+    match /blocks/{id} { allow read: if signed(); allow write: if admin() || hasRole(['placement']); }
     match /ideas/{id} {
       allow read: if signed();
       allow create: if admin() || (mapped() && request.resource.data.by == pid());
